@@ -102,6 +102,15 @@ export default function ResultScreen() {
         }
     };
 
+    const handleSearchGoogle = async () => {
+        try {
+            const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(data)}`;
+            await WebBrowser.openBrowserAsync(searchUrl);
+        } catch (error) {
+            Alert.alert("Error", "Could not open search");
+        }
+    };
+
     const handleSaveCode = async () => {
         if (!codeRef.current || !isQrCode) {
             Alert.alert("Info", "Only QR codes can be saved as images.");
@@ -110,8 +119,6 @@ export default function ResultScreen() {
 
         try {
             setSaving(true);
-
-            // Request permissions
             const permResult = await MediaLibrary.requestPermissionsAsync();
 
             if (permResult.status !== "granted") {
@@ -127,15 +134,10 @@ export default function ResultScreen() {
                 return;
             }
 
-            // Capture the QR code view
             const uri = await captureRef(codeRef, { format: "png", quality: 1 });
-
-            // Copy to a permanent location in cache
             const fileName = "qr_code_" + Date.now() + ".png";
             const fileUri = FileSystem.cacheDirectory + fileName;
             await FileSystem.copyAsync({ from: uri, to: fileUri });
-
-            // Save to media library
             const asset = await MediaLibrary.createAssetAsync(fileUri);
 
             if (asset) {
@@ -151,11 +153,24 @@ export default function ResultScreen() {
         }
     };
 
+    const ActionButton = ({ icon, label, onPress, disabled, color }) => (
+        <TouchableOpacity
+            onPress={onPress}
+            disabled={disabled}
+            style={{ backgroundColor: theme.colors.surface, borderRadius: 16, padding: 12, alignItems: "center", flex: 1, marginHorizontal: 4 }}
+        >
+            <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: color || theme.colors.primary, alignItems: "center", justifyContent: "center", marginBottom: 8 }}>
+                <Ionicons name={icon} size={22} color="white" />
+            </View>
+            <Text style={{ color: theme.colors.text, fontSize: 11, textAlign: "center", fontWeight: "500" }} numberOfLines={2}>{label}</Text>
+        </TouchableOpacity>
+    );
+
     return (
         <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
-            <ScrollView className="flex-1" contentContainerStyle={{ padding: 20, paddingBottom: 100 }}>
+            <ScrollView className="flex-1" contentContainerStyle={{ padding: 16, paddingBottom: 120 }}>
                 {/* Type Badge & Favorite */}
-                <View className="flex-row items-center justify-between mb-6">
+                <View className="flex-row items-center justify-between mb-4">
                     <View style={{ backgroundColor: theme.colors.primary + "20" }} className="px-4 py-2 rounded-full">
                         <Text style={{ color: theme.colors.primary }} className="font-semibold text-sm">{typeName}</Text>
                     </View>
@@ -165,69 +180,51 @@ export default function ResultScreen() {
                 </View>
 
                 {/* Code Display */}
-                <View className="items-center mb-6">
+                <View className="items-center mb-4">
                     {isQrCode ? (
                         <View ref={codeRef} className="bg-white p-4 rounded-2xl" collapsable={false}>
-                            <QRCode value={data || " "} size={150} backgroundColor="white" />
+                            <QRCode value={data || " "} size={140} backgroundColor="white" />
                         </View>
                     ) : (
-                        <View style={{ backgroundColor: theme.colors.surface }} className="p-6 rounded-2xl items-center">
-                            <Ionicons name="barcode-outline" size={80} color={theme.colors.primary} />
+                        <View style={{ backgroundColor: theme.colors.surface, width: 180, height: 180 }} className="rounded-2xl items-center justify-center">
+                            <Ionicons name="barcode-outline" size={70} color={theme.colors.primary} />
                             <Text style={{ color: theme.colors.textSecondary }} className="text-sm mt-2">{typeName}</Text>
                         </View>
                     )}
                 </View>
 
                 {/* Content Card */}
-                <View style={{ backgroundColor: theme.colors.surface }} className="rounded-2xl p-5 mb-6">
+                <View style={{ backgroundColor: theme.colors.surface }} className="rounded-2xl p-4 mb-4">
                     <Text style={{ color: theme.colors.textMuted }} className="text-xs uppercase tracking-wider mb-2">Scanned Content</Text>
-                    <Text style={{ color: theme.colors.text }} className="text-lg leading-7" selectable>{data}</Text>
+                    <Text style={{ color: theme.colors.text }} className="text-base leading-6" selectable>{data}</Text>
                 </View>
 
-                {/* URL Info */}
-                {isUrl && (
-                    <View style={{ backgroundColor: theme.colors.success + "10", borderColor: theme.colors.success + "30" }} className="border rounded-2xl p-4 mb-6 flex-row items-center">
-                        <Ionicons name="globe-outline" size={24} color={theme.colors.success} />
-                        <Text style={{ color: theme.colors.success }} className="ml-3 flex-1">This looks like a URL. Tap below to open it.</Text>
-                    </View>
-                )}
-
-                {/* Actions */}
-                <View className="gap-3">
+                {/* Horizontal Action Buttons */}
+                <View className="flex-row mb-4">
                     {isUrl && (
-                        <TouchableOpacity onPress={handleOpenUrl} style={{ backgroundColor: theme.colors.primary }} className="py-4 rounded-2xl flex-row items-center justify-center">
-                            <Ionicons name="open-outline" size={22} color="white" />
-                            <Text className="text-white font-bold text-lg ml-2">Open Link</Text>
-                        </TouchableOpacity>
+                        <ActionButton icon="open-outline" label="Open Link" onPress={handleOpenUrl} color={theme.colors.primary} />
                     )}
-
-                    {/* Save Code Button - QR only */}
+                    {!isUrl && (
+                        <ActionButton icon="search-outline" label="Search" onPress={handleSearchGoogle} color="#4285F4" />
+                    )}
                     {isQrCode && (
-                        <TouchableOpacity onPress={handleSaveCode} disabled={saving} style={{ backgroundColor: saving ? theme.colors.surfaceLight : theme.colors.accent }} className="py-4 rounded-2xl flex-row items-center justify-center">
-                            <Ionicons name={saving ? "hourglass-outline" : "download-outline"} size={22} color="white" />
-                            <Text className="text-white font-bold text-lg ml-2">{saving ? "Saving..." : "Save QR Code"}</Text>
-                        </TouchableOpacity>
+                        <ActionButton icon="download-outline" label={saving ? "Saving..." : "Save QR"} onPress={handleSaveCode} disabled={saving} color={theme.colors.accent} />
                     )}
+                    <ActionButton icon="share-outline" label={sharing ? "Sharing..." : "Share"} onPress={handleShareWithImage} disabled={sharing} color="#22C55E" />
+                    <ActionButton icon={copied ? "checkmark-circle" : "copy-outline"} label={copied ? "Copied!" : "Copy"} onPress={handleCopy} color={copied ? theme.colors.success : "#F59E0B"} />
+                </View>
 
-                    {/* Share */}
-                    <TouchableOpacity onPress={handleShareWithImage} disabled={sharing} style={{ backgroundColor: theme.colors.surface, borderColor: theme.colors.border }} className="border py-4 rounded-2xl flex-row items-center justify-center">
-                        <Ionicons name={sharing ? "hourglass-outline" : "share-outline"} size={22} color={theme.colors.textSecondary} />
-                        <Text style={{ color: theme.colors.textSecondary }} className="font-semibold text-lg ml-2">{sharing ? "Sharing..." : isQrCode ? "Share with Image" : "Share"}</Text>
-                    </TouchableOpacity>
-
-                    {/* Copy Button */}
-                    <TouchableOpacity onPress={handleCopy} style={{ backgroundColor: copied ? theme.colors.success + "20" : theme.colors.surface, borderColor: copied ? theme.colors.success : theme.colors.border }} className="py-4 rounded-2xl flex-row items-center justify-center border">
-                        <Ionicons name={copied ? "checkmark-circle" : "copy-outline"} size={22} color={copied ? theme.colors.success : theme.colors.textSecondary} />
-                        <Text style={{ color: copied ? theme.colors.success : theme.colors.textSecondary }} className="font-semibold text-lg ml-2">{copied ? "Copied!" : "Copy Text"}</Text>
-                    </TouchableOpacity>
+                {/* Ad Space Placeholder */}
+                <View style={{ backgroundColor: theme.colors.surface, borderRadius: 12, height: 100, alignItems: "center", justifyContent: "center", marginBottom: 16 }}>
+                    <Text style={{ color: theme.colors.textMuted, fontSize: 12 }}>Ad Space</Text>
                 </View>
             </ScrollView>
 
             {/* Bottom Button */}
-            <View style={{ backgroundColor: theme.colors.background, borderTopColor: theme.colors.border }} className="absolute bottom-0 left-0 right-0 p-5 border-t">
-                <TouchableOpacity onPress={() => router.back()} style={{ backgroundColor: theme.colors.surfaceLight }} className="py-4 rounded-2xl flex-row items-center justify-center">
-                    <Ionicons name="scan-outline" size={22} color={theme.colors.text} />
-                    <Text style={{ color: theme.colors.text }} className="font-bold text-lg ml-2">Scan Again</Text>
+            <View style={{ backgroundColor: theme.colors.background, borderTopColor: theme.colors.border }} className="absolute bottom-0 left-0 right-0 p-4 border-t">
+                <TouchableOpacity onPress={() => router.back()} style={{ backgroundColor: theme.colors.surfaceLight }} className="py-3 rounded-xl flex-row items-center justify-center">
+                    <Ionicons name="scan-outline" size={20} color={theme.colors.text} />
+                    <Text style={{ color: theme.colors.text }} className="font-bold text-base ml-2">Scan Again</Text>
                 </TouchableOpacity>
             </View>
         </View>

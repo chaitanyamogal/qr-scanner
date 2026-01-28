@@ -213,4 +213,3 @@ export async function toggleFavorite(item) {
         return { success: await addToFavorites(item), isFavorite: true };
     }
 }
-

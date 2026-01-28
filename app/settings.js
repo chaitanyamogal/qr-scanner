@@ -8,7 +8,6 @@ export default function SettingsScreen() {
     const insets = useSafeAreaInsets();
 
     const themeOptions = [
-        { key: "skyblue", name: "Sky Blue", icon: "water", iconBg: "#42a5f5" },
         { key: "dark", name: "Dark", icon: "moon", iconBg: "#1F2937" },
         { key: "light", name: "Light", icon: "sunny", iconBg: "#F5F5F5" },
     ];

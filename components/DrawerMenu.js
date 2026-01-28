@@ -25,7 +25,7 @@ export default function DrawerMenu({ isOpen, onClose }) {
     const { theme, themeName } = useTheme();
 
     // Determine if we should use light or dark drawer based on theme
-    const isDark = themeName === "dark" || themeName === "skyblue";
+    const isDark = themeName === "dark";
 
     useEffect(() => {
         Animated.parallel([

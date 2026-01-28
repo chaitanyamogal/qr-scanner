@@ -23,7 +23,7 @@ const colors = {
     },
 };
 
-// Theme definitions matching the design images
+// Theme definitions - only Dark and Light
 export const themes = {
     dark: {
         name: "Dark",
@@ -75,32 +75,6 @@ export const themes = {
             urlBadge: "#10B981",
             tabBar: colors.lightMode.white,
             tabBarBorder: "#E5E7EB",
-        },
-    },
-    skyblue: {
-        name: "Sky Blue",
-        icon: "water",
-        iconBg: colors.blue.primary,
-        colors: {
-            primary: colors.blue.primary,
-            primaryLight: colors.blue.secondary,
-            primaryLighter: colors.blue.light,
-            accent: "#8B5CF6",
-            background: colors.darkMode.deepCharcoal,
-            surface: colors.darkMode.charcoal,
-            surfaceLight: "#374151",
-            text: colors.darkMode.offWhite,
-            textSecondary: "#9CA3AF",
-            textMuted: "#6B7280",
-            border: "#374151",
-            success: "#10B981",
-            error: "#EF4444",
-            warning: "#F59E0B",
-            overlay: "rgba(0, 0, 0, 0.6)",
-            clearAll: "#EF4444",
-            urlBadge: "#10B981",
-            tabBar: colors.darkMode.deepCharcoal,
-            tabBarBorder: "#1F2937",
         },
     },
 };
